@@ -1,4 +1,4 @@
-const API_BASE_URL = 'https://api.coingecko.com/api/v3'
+const API_BASE_URL = 'https://api.coingecko.com/api/v3/'
 const SUPPORTED_CURRENCIES = new Set(['USD', 'PEN', 'MXN', 'EUR', 'GBP'])
 
 const json = (statusCode, body, cacheControl = 'no-store') => ({
@@ -23,7 +23,7 @@ const fetchCoinGecko = async (pathname, searchParams) => {
     throw new Error('COINGECKO_API_KEY no está configurada')
   }
 
-  const url = new URL(pathname, API_BASE_URL)
+  const url = new URL(pathname.replace(/^\//, ''), API_BASE_URL)
   Object.entries(searchParams).forEach(([key, value]) => url.searchParams.set(key, value))
 
   const response = await fetch(url, {
