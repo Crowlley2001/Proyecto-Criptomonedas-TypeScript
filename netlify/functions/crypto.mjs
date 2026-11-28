@@ -40,6 +40,25 @@ const fetchCoinGecko = async (pathname, searchParams) => {
   return response.json()
 }
 
+const getUsdToPenRate = async () => {
+  const response = await fetch('https://open.er-api.com/v6/latest/USD', {
+    headers: { Accept: 'application/json' }
+  })
+
+  if (!response.ok) {
+    throw new Error(`El servicio de tipo de cambio respondió con estado ${response.status}`)
+  }
+
+  const data = await response.json()
+  const rate = data?.rates?.PEN
+
+  if (data?.result !== 'success' || typeof rate !== 'number') {
+    throw new Error('No se pudo obtener el tipo de cambio USD/PEN')
+  }
+
+  return rate
+}
+
 export const handler = async (event) => {
   if (event.httpMethod !== 'GET') {
     return json(405, { error: 'Método no permitido' })
@@ -73,8 +92,9 @@ export const handler = async (event) => {
         return json(400, { error: 'Par de cotización no válido' })
       }
 
+      const coinGeckoCurrency = currency === 'PEN' ? 'usd' : currency.toLowerCase()
       const coins = await fetchCoinGecko('/coins/markets', {
-        vs_currency: currency.toLowerCase(),
+        vs_currency: coinGeckoCurrency,
         ids: coin,
         sparkline: 'false',
         price_change_percentage: '24h'
@@ -85,11 +105,14 @@ export const handler = async (event) => {
         return json(404, { error: 'Criptomoneda no encontrada' })
       }
 
+      const exchangeRate = currency === 'PEN' ? await getUsdToPenRate() : 1
+      const convert = (value) => Number(value) * exchangeRate
+
       return json(200, {
         IMAGEURL: quote.image,
-        PRICE: formatMoney(quote.current_price, currency),
-        HIGHDAY: formatMoney(quote.high_24h, currency),
-        LOWDAY: formatMoney(quote.low_24h, currency),
+        PRICE: formatMoney(convert(quote.current_price), currency),
+        HIGHDAY: formatMoney(convert(quote.high_24h), currency),
+        LOWDAY: formatMoney(convert(quote.low_24h), currency),
         CHANGEPCT24HOUR: `${Number(quote.price_change_percentage_24h ?? 0).toFixed(2)}%`,
         LASTUPDATE: new Intl.DateTimeFormat('es-PE', {
           dateStyle: 'medium',
