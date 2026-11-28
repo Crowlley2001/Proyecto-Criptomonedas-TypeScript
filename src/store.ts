@@ -17,6 +17,7 @@ type CryptoStore = {
     cryptocurrencies: Cryptocurrency[]
     result: CryptoPrice
     loading: boolean
+    error: string
     fetchCryptos: () => Promise<void>
     fetchData: (pair: Pair) => Promise<void>
 }
@@ -26,34 +27,41 @@ export const useCryptoStore = create<CryptoStore>()(
         cryptocurrencies: [],
         result: { ...initialResult },
         loading: false,
+        error: '',
 
        fetchCryptos: async () => {
-            set(() => ({ loading: true })) 
-            await new Promise(resolve => setTimeout(resolve, 500))
+            set(() => ({ loading: true, error: '' }))
             try {
                 const cryptocurrencies = await getCryptos()
                 set(() => ({
-                    cryptocurrencies: cryptocurrencies ?? [],
-                    loading: false 
+                    cryptocurrencies,
+                    loading: false,
+                    error: ''
                 }))
             } catch (error) {
                 console.error('Error al cargar criptos:', error)
-                set(() => ({ loading: false })) 
+                set(() => ({
+                    cryptocurrencies: [],
+                    loading: false,
+                    error: error instanceof Error ? error.message : 'No se pudieron cargar los datos'
+                }))
             }
         },
 
        fetchData: async (pair) => {
-    set(() => ({ loading: true, result: initialResult }))
+    set(() => ({ loading: true, result: initialResult, error: '' }))
     try {
         const result = await fetchCurrentCryptoPrice(pair)
         set(() => ({
             result,
-            loading: false
+            loading: false,
+            error: ''
         }))
     } catch (error) {
         set(() => ({
             loading: false,
-            result: initialResult 
+            result: initialResult,
+            error: error instanceof Error ? error.message : 'No se pudo obtener la cotización'
         }))
     }
 }

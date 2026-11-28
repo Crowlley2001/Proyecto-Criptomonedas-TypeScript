@@ -1,48 +1,39 @@
 import axios from "axios"
+import { CryptoCurrenciesResponseSchema, CryptoPriceSchema } from "../schema/crypto-schema"
 import type { Pair } from "../type"
 
-
-
-function delay(ms: number) {
-    return new Promise(resolve => setTimeout(resolve, ms))
-}
-
+const cryptoApi = axios.create({
+    baseURL: '/.netlify/functions/crypto',
+    timeout: 15_000
+})
 
 export async function getCryptos() {
     try {
-        const url = 'https://min-api.cryptocompare.com/data/top/mktcapfull?limit=20&tsym=USD'
-        const { data: { Data } } = await axios(url)
-        
-        return Data.map((coin: any) => ({
-            CoinInfo: {
-                Fullname: coin.CoinInfo.FullName,
-                Name: coin.CoinInfo.Name 
-            }
-        }))
+        const { data } = await cryptoApi.get('', {
+            params: { action: 'list' }
+        })
+
+        return CryptoCurrenciesResponseSchema.parse(data)
     } catch (error) {
         console.error("Error en getCryptos:", error)
-        return []
+        throw new Error('No se pudo cargar la lista de criptomonedas')
     }
 }
 
 
 export async function fetchCurrentCryptoPrice(pair: Pair) {
-    await delay(800) 
     try {
-        const url = `https://min-api.cryptocompare.com/data/pricemultifull?fsyms=${pair.criptocurrency}&tsyms=${pair.currency}`
-        const { data: { DISPLAY } } = await axios(url)
-        const result = DISPLAY[pair.criptocurrency][pair.currency]
+        const { data } = await cryptoApi.get('', {
+            params: {
+                action: 'price',
+                coin: pair.criptocurrency,
+                currency: pair.currency
+            }
+        })
 
-        return {
-            IMAGEURL: `https://cryptocompare.com/${result.IMAGEURL}`,
-            PRICE: result.PRICE,
-            HIGHDAY: result.HIGHDAY,
-            LOWDAY: result.LOWDAY,
-            CHANGEPCT24HOUR: result.CHANGEPCT24HOUR + '%',
-            LASTUPDATE: result.LASTUPDATE
-        }
+        return CryptoPriceSchema.parse(data)
     } catch (error) {
         console.error("Error en fetchCurrentCryptoPrice:", error)
-        throw new Error('Error al obtener el precio')
+        throw new Error('No se pudo obtener la cotización en este momento')
     }
 }

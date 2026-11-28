@@ -7,6 +7,8 @@ import ErrorMessage from "./ErrorMessage"
 export default function CriptopSeachForm() {
   const criptocurrencies = useCryptoStore((state) => state.cryptocurrencies)
   const fetchData = useCryptoStore((state) => state.fetchData)
+  const apiError = useCryptoStore((state) => state.error)
+  const loading = useCryptoStore((state) => state.loading)
 
   const [pair, setPair] = useState<Pair>({
     currency: '',
@@ -41,7 +43,7 @@ export default function CriptopSeachForm() {
     onSubmit={handleSubmit}
     >
       
-      {error && <ErrorMessage>{error}</ErrorMessage>}
+      {(error || apiError) && <ErrorMessage>{error || apiError}</ErrorMessage>}
       <div className='field'>
         <label htmlFor='currency'>Moneda:</label>
         <select 
@@ -66,6 +68,7 @@ export default function CriptopSeachForm() {
           name='criptocurrency' 
           value={pair.criptocurrency}
           onChange={handleChange}
+          disabled={loading || criptocurrencies.length === 0}
         >
           <option value="">-- Seleccione --</option>
 
@@ -80,7 +83,7 @@ export default function CriptopSeachForm() {
         </select>
       </div>
 
-      <input type='submit' value='Cotizar' />
+      <input type='submit' value={loading ? 'Consultando...' : 'Cotizar'} disabled={loading} />
     </form>
   )
 }

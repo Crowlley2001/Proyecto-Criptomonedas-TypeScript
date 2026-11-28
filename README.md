@@ -1,75 +1,54 @@
-# React + TypeScript + Vite
+# Cotizador de Criptomonedas
 
-This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
+Aplicación web desarrollada con React y TypeScript para consultar precios y datos diarios de las principales criptomonedas en distintas monedas fiduciarias.
 
-Currently, two official plugins are available:
+## Tecnologías
 
-- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
-- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
+- React
+- TypeScript
+- Vite
+- Zustand
+- Zod
+- Axios
+- Netlify Functions
+- CoinGecko Demo API
 
-## React Compiler
+## Características
 
-The React Compiler is enabled on this template. See [this documentation](https://react.dev/learn/react-compiler) for more information.
+- Consulta de las 20 criptomonedas con mayor capitalización.
+- Cotización en dólares, soles, pesos mexicanos, euros y libras esterlinas.
+- Precio actual, máximo y mínimo diario.
+- Variación porcentual de las últimas 24 horas.
+- Integración segura mediante una función serverless.
+- Validación de respuestas con Zod.
+- Manejo visual de carga y errores.
 
-Note: This will impact Vite dev & build performances.
+## Desarrollo local
 
-## Expanding the ESLint configuration
-
-If you are developing a production application, we recommend updating the configuration to enable type-aware lint rules:
-
-```js
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-
-      // Remove tseslint.configs.recommended and replace with this
-      tseslint.configs.recommendedTypeChecked,
-      // Alternatively, use this for stricter rules
-      tseslint.configs.strictTypeChecked,
-      // Optionally, add this for stylistic rules
-      tseslint.configs.stylisticTypeChecked,
-
-      // Other configs...
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```bash
+npm install
 ```
 
-You can also install [eslint-plugin-react-x](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-x) and [eslint-plugin-react-dom](https://github.com/Rel1cx/eslint-react/tree/main/packages/plugins/eslint-plugin-react-dom) for React-specific lint rules:
+Crea un archivo `.env` basado en `.env.example`:
 
-```js
-// eslint.config.js
-import reactX from 'eslint-plugin-react-x'
-import reactDom from 'eslint-plugin-react-dom'
-
-export default defineConfig([
-  globalIgnores(['dist']),
-  {
-    files: ['**/*.{ts,tsx}'],
-    extends: [
-      // Other configs...
-      // Enable lint rules for React
-      reactX.configs['recommended-typescript'],
-      // Enable lint rules for React DOM
-      reactDom.configs.recommended,
-    ],
-    languageOptions: {
-      parserOptions: {
-        project: ['./tsconfig.node.json', './tsconfig.app.json'],
-        tsconfigRootDir: import.meta.dirname,
-      },
-      // other options...
-    },
-  },
-])
+```env
+COINGECKO_API_KEY=tu_clave_demo_de_coingecko
 ```
+
+Ejecuta el entorno completo con Netlify CLI:
+
+```bash
+npx netlify-cli dev
+```
+
+La aplicación estará disponible normalmente en `http://localhost:8888`.
+
+## Despliegue
+
+El frontend y la función serverless están preparados para Netlify. En producción debe configurarse la variable privada `COINGECKO_API_KEY`.
+
+La clave nunca debe utilizar el prefijo `VITE_`, porque eso la expondría en el navegador.
+
+## Autor
+
+Daniel Estrada — [Crowlley2001](https://github.com/Crowlley2001)
